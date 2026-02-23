@@ -1,0 +1,60 @@
+name: multitask_legacy_bridge
+
+# Bridge mode keeps all existing MT-DNN functionality by dispatching to train.py.
+# src/runtime/entrypoint.py will ignore model/data/objective sections when legacy.enabled=true.
+
+model:
+  backbone_type: encoder
+  model_name_or_path: bert-base-uncased
+  torch_dtype: float32
+  trust_remote_code: false
+  gradient_checkpointing: false
+
+data:
+  train_jsonl: data/legacy/not_used_by_v1_runtime.jsonl
+  max_length: 512
+  pack_sequences: false
+  chat_field: messages
+  response_field: response
+
+objective:
+  name: classification
+
+adapter:
+  method: none
+
+optim:
+  lr: 0.00005
+  weight_decay: 0.0
+  betas: [0.9, 0.999]
+  eps: 1.0e-8
+  max_grad_norm: 1.0
+
+runtime:
+  per_device_batch_size: 8
+  grad_accum_steps: 1
+  num_epochs: 3
+  num_workers: 2
+  log_every: 100
+  save_every: 1000
+  output_dir: outputs/legacy_bridge
+  bf16: false
+  seed: 42
+
+legacy:
+  enabled: true
+  data_dir: ../data/canonical_data/bert-base-uncased
+  task_def: experiments/glue/glue_task_def.yml
+  train_datasets: mnli
+  test_datasets: mnli_matched,mnli_mismatched
+  init_checkpoint: bert-base-uncased
+  output_dir: outputs/legacy_bridge
+  batch_size: 8
+  epochs: 3
+  learning_rate: 5.0e-5
+  optimizer: adamax
+  encoder_type: 1
+  tokenizer: bert-base-uncased
+  transformer_cache: .cache
+  extra_args:
+    - --do_padding

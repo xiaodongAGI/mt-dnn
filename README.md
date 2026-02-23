@@ -1,6 +1,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Travis-CI](https://travis-ci.org/namisan/mt-dnn.svg?branch=master)](https://github.com/namisan/mt-dnn)
 
+> Legacy note: the original MT-DNN codebase has been moved to `/legacy`.
+> To follow the instructions in this README, run commands from `/Users/otter/Workstation/mt-dnn/legacy`.
+
 **New Release** <br/>
 We released Adversarial training for both LM pre-training/finetuning and f-divergence.
 

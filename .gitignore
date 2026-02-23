@@ -123,6 +123,8 @@ pt_bert/checkpoint
 */aml_experiments
 screenlog.*
 data
+!src/data/
+!src/data/**
 pt_bert/scripts
 pt_bert/model_data
 screen*

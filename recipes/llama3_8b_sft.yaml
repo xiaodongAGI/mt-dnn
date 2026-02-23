@@ -1,0 +1,53 @@
+name: llama3_8b_sft
+
+model:
+  backbone_type: decoder_only
+  model_name_or_path: meta-llama/Llama-3.1-8B-Instruct
+  torch_dtype: bfloat16
+  trust_remote_code: true
+  gradient_checkpointing: true
+  attention_implementation: flash_attention_2
+
+data:
+  train_jsonl: data/sft/train.jsonl
+  eval_jsonl: data/sft/eval.jsonl
+  max_length: 4096
+  pack_sequences: true
+  chat_field: messages
+  response_field: response
+
+objective:
+  name: causal_lm
+  ignore_index: -100
+
+adapter:
+  method: lora
+  r: 64
+  alpha: 128
+  dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+optim:
+  lr: 0.0002
+  weight_decay: 0.01
+  betas: [0.9, 0.95]
+  eps: 1.0e-8
+  max_grad_norm: 1.0
+
+runtime:
+  per_device_batch_size: 1
+  grad_accum_steps: 16
+  num_epochs: 3
+  num_workers: 2
+  log_every: 10
+  save_every: 500
+  output_dir: outputs/llama3_8b_sft
+  bf16: true
+  seed: 42

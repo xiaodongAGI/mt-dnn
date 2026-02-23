@@ -11,6 +11,7 @@ import torch
 from torch.utils.data import Dataset, DataLoader, BatchSampler
 from pretrained_models import *
 from tensorboardX import SummaryWriter
+import wandb
 
 # from torch.utils.tensorboard import SummaryWriter
 from experiments.exp_def import TaskDefs
@@ -393,6 +394,10 @@ def print_message(logger, message, level=0):
 
 
 def main():
+    # Initialize wandb (add near start of main())
+    if args.local_rank in [-1, 0]:
+        wandb.init(project="mt-dnn", config=vars(args))
+    
     # set up dist
     device = torch.device("cuda")
     if args.local_rank > -1:
@@ -714,6 +719,8 @@ def main():
                     tensorboard.add_scalar(
                         "train/loss", model.train_loss.avg, global_step=model.updates
                     )
+                    if args.local_rank in [-1, 0]:
+                        wandb.log({"train/loss": model.train_loss.avg}, step=model.updates)
 
             if (
                 args.save_per_updates_on
